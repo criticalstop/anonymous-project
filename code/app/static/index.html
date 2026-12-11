@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PoC2Rule 控制台</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">P2R</span>
+      <div>
+        <h1>PoC2Rule 控制台</h1>
+        <p>规则生成任务与运行事件</p>
+      </div>
+    </div>
+    <div class="connection">
+      <label for="api-token">API Token</label>
+      <input id="api-token" type="password" autocomplete="off" placeholder="未启用可留空">
+      <span id="connection-state" class="state-dot">未连接</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel create-panel" aria-labelledby="create-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="create-title">新建任务</h2>
+          <p>支持 CVE 或漏洞文档；PoC 可为 Python、HTTP 或伪代码。</p>
+        </div>
+      </div>
+      <form id="job-form">
+        <label for="cve-id">CVE 编号（可选）</label>
+        <input id="cve-id" name="cve_id" pattern="CVE-[0-9]{4}-[0-9]{4,}" placeholder="CVE-2025-24813">
+
+        <div class="field-heading">
+          <label for="vuln-doc-file">漏洞文档（无 CVE 时必填）</label>
+          <a id="doc-template-link" class="text-link" href="/api/templates/vulnerability-document">下载模板</a>
+        </div>
+        <input id="vuln-doc-file" name="vuln_doc_file" type="file" accept=".md,.markdown,.txt">
+
+        <label for="poc-file">PoC 文件（可选）</label>
+        <input id="poc-file" name="poc_file" type="file" accept=".py,.http,.txt,.md,.json,.sh,.go,.php,.pl,.lua,.c,.cpp,.cs,.ps1,.sql,.rb,.js,.ts,.java,.xml,.yaml,.yml">
+
+        <div class="form-row">
+          <div>
+            <label for="priority">优先级</label>
+            <select id="priority" name="priority">
+              <option value="0">普通</option>
+              <option value="10">高</option>
+              <option value="-10">低</option>
+            </select>
+          </div>
+          <label class="switch-row" for="llm-judge">
+            <input id="llm-judge" name="llm_judge" type="checkbox">
+            <span>启用 LLM Judge</span>
+          </label>
+        </div>
+
+        <button id="create-button" class="primary-button" type="submit">创建任务</button>
+        <p id="form-message" class="message" role="status"></p>
+      </form>
+    </section>
+
+    <section class="panel jobs-panel" aria-labelledby="jobs-title">
+      <div class="section-heading split">
+        <div>
+          <h2 id="jobs-title">任务列表</h2>
+          <p>运行中的任务会通过事件流实时更新。</p>
+        </div>
+        <button id="refresh-jobs" class="secondary-button" type="button">刷新</button>
+      </div>
+      <div id="job-list" class="job-list" aria-live="polite">
+        <p class="empty-state">暂无任务</p>
+      </div>
+    </section>
+
+    <section id="detail-panel" class="panel detail-panel" aria-labelledby="detail-title">
+      <div class="section-heading split">
+        <div>
+          <h2 id="detail-title">任务详情</h2>
+          <p id="detail-subtitle">从任务列表中选择一个任务。</p>
+        </div>
+        <div class="detail-actions">
+          <button id="cancel-job" class="danger-button" type="button" disabled>取消任务</button>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <dl id="job-facts" class="facts"></dl>
+        <div class="artifact-block">
+          <div class="block-heading">
+            <h3>产物</h3>
+            <button id="refresh-artifacts" class="text-button" type="button">刷新</button>
+          </div>
+          <div id="artifact-list" class="artifact-list">
+            <p class="empty-state">暂无产物</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="events-block">
+        <div class="block-heading">
+          <h3>运行事件</h3>
+          <button id="clear-events" class="text-button" type="button">清空显示</button>
+        </div>
+        <ol id="event-list" class="event-list">
+          <li class="empty-state">尚未选择任务</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

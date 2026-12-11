@@ -1,0 +1,59 @@
+这份plan的方向是对的，但是还是存在几个没有探讨的点：
+1. 规则放宽的方式
+一条suricata规则由多个Rule Options组成，除开meta_keywords等和规则匹配无关的字段，可以由如下结构的组合表示：
+(STICKY_BUFFER?) (MATCH_KEYWORD [CONTENT_MODIFIERS]*)+
+- STICKY_BUFFER（可选）：捕获的位置，例如http.url，http.method等。留空代表匹配整个流（tcp）或单包（udp、icmp等）的内容。一旦声明了一个 STICKY_BUFFER>，它后面所有的 MATCH_KEYWORD 都会自动作用于该缓冲区，直到遇到下一个新的 STICKY_BUFFER。
+- MATCH_KEYWORD：有效负载关键字，例如content，pcre等
+- CONTENT_MODIFIER（可选）：通过修饰符限定匹配的范围，例如nocase，distance，within等。
+
+已经生成的规则未能匹配poc，通常是由于限定条件太严格导致的。因此我想要为模型创建规则条件泛化tool。泛化的流程如下：
+每个MATCH_KEYWORD都可能有自己所属的STICKY_BUFFER或CONTENT_MODIFIERS。
+泛化流程伪代码：
+
+```
+generalized_rule: dict[MATCH_GROUP,dict[TYPE,list]]={}
+
+#TYPE取值范围:MATCH_KEYWORD,STICKY_BUFFER,CONTENT_MODIFIER
+
+for MATCH_GROUP in rule:
+        if MATCH_GROUP.CONTENT_MODIFIERS：
+                content_modifiers=MATCH_GROUP.CONTENT_MODIFIERS.deepcopy()
+                for content_modifier in content_modifiers:
+                        if narrows_scope(CONTENT_MODIFIER)      #若CONTENT_MODIFIER缩减了这条规则的匹配范围
+                                 content_modifiers.remove(content_modifier)
+                        generalized_rule[MATCH_GROUP].CONTENT_MODIFIERS.append(content_modifiers)
+                        if 'nocase' not in MATCH_GROUP.CONTENT_MODIFIERS.deepcopy():
+                                content_modifiers.append('nocase')
+                                generalized_rule[MATCH_GROUP].CONTENT_MODIFIERS.append(content_modifiers)
+        if MATCH_GROUP.STICKY_BUFFER：
+                generalized_rule[MATCH_GROUP].STICKY_BUFFER=[MATCH_GROUP.STICKY_BUFFER,""]
+        else:
+                generalized_rule[MATCH_GROUP].STICKY_BUFFER=[""]
+        if type(MATCH_GROUP.MATCH_KEYWORD)==PCRE:
+                generalized_rule[MATCH_GROUP].MATCH_KEYWORD.append(MATCH_GROUP.MATCH_KEYWORD)
+                generalized_rule[MATCH_GROUP].MATCH_KEYWORD.append(Class_Generalization(MATCH_GROUP.MATCH_KEYWORD))     #将[a-z]等范围表示改成.
+                generalized_rule[MATCH_GROUP].MATCH_KEYWORD.append(Quantifier_Generalization(MATCH_GROUP.MATCH_KEYWORD))   #将{0,3}等次数表示表示改成*
+                generalized_rule[MATCH_GROUP].MATCH_KEYWORD.append(Class_Generalization(Quantifier_Generalization(MATCH_GROUP.MATCH_KEYWORD)))
+                generalized_rule[MATCH_GROUP].MATCH_KEYWORD.append("")
+        else:   #type(MATCH_GROUP.MATCH_KEYWORD)==CONTENT
+                generalized_rule[MATCH_GROUP].MATCH_KEYWORD.append(MATCH_GROUP.MATCH_KEYWORD)
+                generalized_rule[MATCH_GROUP].MATCH_KEYWORD.append("")
+```
+
+最后，对于generalized_rule的每个MATCH_GROUP，对其中的三部分元素遍历所有可能的组合，将所有可能的组合写入规则文件。
+
+例如某条规则为：
+alert http any -> any (http.uri; content:"/test";offset 10;)
+则其泛化规则会有：
+alert http any -> any (http.uri; content:"/test";)
+alert http any -> any (http.uri; content:"/test";nocase;)
+alert http any -> any (content:"/test";offset 10;)
+alert http any -> any (content:"/test";)
+alert http any -> any (content:"/test";nocase;)
+
+每个TYPE的list先后顺序是从严格到宽泛的。
+
+将所有泛化规则导入suricata容器，使用sid区分它们。
+发出poc后，提取所有触发的规则(eve.json有对应sid的alert)。
+对于每个MATCH_GROUP，找出其最严格的STICKY_BUFFER和CONTENT_MODIFIER，最后拼接成为原始suricata格式，作为泛化结果返回给大模型。
+提示大模型该规则可以触发poc但是可能丢失攻击载荷的匹配逻辑，让大模型参考原始规则和泛化结果，重新调整。

@@ -1,0 +1,504 @@
+# CVE-2010-2861
+alert http any any -> any any (msg:"CVE-2010-2861 Adobe ColdFusion Directory Traversal via locale Parameter"; flow:to_server,established; http.method; content:"GET"; http.uri; content:"/CFIDE/administrator/"; nocase; content:"locale="; nocase; distance:0; content:"../"; distance:0; content:"%00"; distance:0; metadata:cve CVE-2010-2861; classtype:web-application-attack; sid:20102861; rev:2;)
+
+# CVE-2013-2251
+alert http any any -> any any (msg:"Apache Struts2 OGNL Injection - redirect: Prefix (URL-encoded) [CVE-2013-2251]"; flow:established,to_server; http.method; content:"POST"; http.request_body; content:"redirect|25 33 61 25 32 34 25 37 62|"; fast_pattern; nocase; content:"SecurityMemberAccess"; distance:0; within:500; nocase; content:"ProcessBuilder"; distance:0; within:500; nocase; sid:20132251; rev:1;)
+
+# CVE-2014-3120
+alert http any any -> any any (msg:"CVE-2014-3120 Elasticsearch dynamic scripting RCE - well-formed MVEL Runtime.exec call in _search script_fields"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/_search"; http.request_body; content:"script_fields"; content:"getRuntime"; distance:0; within:300; content:"exec"; distance:0; within:60; pcre:"/getRuntime\s*\(\s*\)\s*\.\s*exec\s*\([^)]{1,120}\)/"; sid:20143120; rev:2; reference:cve,CVE-2014-3120;)
+
+# CVE-2014-4210
+alert http any any -> any any (msg:"CVE-2014-4210 Oracle WebLogic Server UDDI Explorer SSRF"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/uddiexplorer/SearchPublicRegistries.jsp"; nocase; pcre:"/operator=http:\/\/(127\.0\.0\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|192\.168\.\d+\.\d+|0\.0\.0\.0|localhost|\[::1\]|169\.254\.\d+\.\d+)/i"; sid:20144210; rev:2; classtype:web-application-attack; reference:cve,2014-4210; metadata:created_at 2025-08-31;)
+
+# CVE-2015-1427
+alert http any any -> any any (msg:"Elasticsearch Groovy Sandbox Bypass RCE (CVE-2015-1427)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"_search"; http.request_body; content:"script_fields"; pkt_data; content:"lang"; content:"groovy"; content:"java.lang.Math.class.forName"; content:"java.lang.Runtime"; content:"getRuntime"; content:"exec"; sid:20151427; rev:2;)
+
+# CVE-2015-1830
+alert http any any -> any any (msg:"CVE-2015-1830 Apache ActiveMQ fileserver directory traversal JSP upload into admin webapp"; flow:established,to_server; http.method; content:"PUT"; http.uri.raw; content:"/fileserver/"; nocase; fast_pattern; content:".."; distance:0; content:"admin/"; distance:0; nocase; content:".jsp"; distance:0; nocase; sid:20151830; rev:2; reference:cve,CVE-2015-1830;)
+alert http any any -> any any (msg:"CVE-2015-1830 Apache ActiveMQ uploaded JSP webshell execution under admin webapp via cmd parameter"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/admin/"; content:".jsp"; distance:0; nocase; content:"cmd="; distance:0; sid:20151831; rev:1; reference:cve,CVE-2015-1830;)
+
+# CVE-2015-8399
+alert http any any -> any any (msg:"CVE-2015-8399 Atlassian Confluence decoratorName IDOR - HBM XML File Read"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/viewdefaultdecorator.action"; nocase; pkt_data; content:"decoratorName="; nocase; content:".hbm.xml"; nocase; metadata:cve CVE-2015-8399; classtype:web-application-attack; sid:20158399; rev:1;)
+alert http any any -> any any (msg:"CVE-2015-8399 Atlassian Confluence decoratorName IDOR - Generic Config File Read"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/viewdefaultdecorator.action"; nocase; pkt_data; content:"decoratorName="; nocase; content:".xml"; nocase; metadata:cve CVE-2015-8399; classtype:web-application-attack; sid:20158400; rev:1;)
+
+# CVE-2016-1555
+alert http any any -> any any (msg:"CVE-2016-1555 Netgear boardData Command Injection - semicolon"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/boardData"; nocase; http.request_body; content:"macAddress="; nocase; content:"|3b|"; distance:0; within:30; pcre:"/\x3b\s*(id|whoami|uname|ls|cat|rm|wget|curl|ping|echo|sleep|reboot|sh\b|bash\b|nc\b|telnet\b)/i"; sid:20161555; rev:1;)
+alert http any any -> any any (msg:"CVE-2016-1555 Netgear boardData Command Injection - URL-encoded semicolon"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/boardData"; nocase; http.request_body; content:"macAddress="; nocase; content:"%3B"; nocase; distance:0; within:30; pcre:"/%3B\s*(id|whoami|uname|ls|cat|rm|wget|curl|ping|echo|sleep|reboot|sh|bash|nc|telnet)/i"; sid:20161556; rev:1;)
+
+# CVE-2016-3088
+alert http any any -> any any (msg:"CVE-2016-3088 Apache ActiveMQ Fileserver unauthenticated PUT of executable JSP web shell"; flow:established,to_server; http.method; content:"PUT"; http.uri; content:"/fileserver/"; nocase; content:".jsp"; nocase; http.request_body; content:"<%@"; content:"Runtime.getRuntime().exec"; nocase; distance:0; pcre:"/<%(?!@)[\s\S]{0,2048}?Runtime\s*\.\s*getRuntime\s*\(\s*\)\s*\.\s*exec[\s\S]{0,2048}?%>/i"; sid:20163088; rev:2; reference:cve,CVE-2016-3088;)
+alert http any any -> any any (msg:"CVE-2016-3088 Apache ActiveMQ Fileserver MOVE Destination path traversal out of /fileserver/ to JSP"; flow:established,to_server; http.method; content:"MOVE"; http.uri; content:"/fileserver/"; nocase; content:".jsp"; nocase; http.request_header; content:"Destination"; nocase; pcre:"/Destination\s*:[^\n]*\/fileserver\/(?:\.\.|%2e%2e)[^\n]*\.jsp/i"; sid:20163089; rev:2; reference:cve,CVE-2016-3088;)
+
+# CVE-2017-1000028
+alert http any any -> any any (msg:"Oracle GlassFish Directory Traversal (CVE-2017-1000028)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/theme/META-INF/"; nocase; content:"%c0%ae%c0%ae"; distance:0; within:32; content:"/etc/passwd"; distance:0; within:256; sid:3007380900; rev:1;)
+alert http any any -> any any (msg:"Overlong UTF-8 Directory Traversal (CVE-2017-1000028)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"%c0%ae%c0%ae"; nocase; content:"/etc/"; distance:0; within:256; sid:3007380901; rev:1;)
+
+# CVE-2017-1000029
+alert http any any -> any any (msg:"CVE-2017-1000029 - Oracle GlassFish Server LFI via /resource/ (decoded)"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/resource/"; nocase; content:"file:"; nocase; content:"/etc/passwd"; nocase; distance:0; within:40; sid:3292908800; rev:1; metadata: cve CVE-2017-1000029; classtype:web-application-attack; reference:url,https://nvd.nist.gov/vuln/detail/CVE-2017-1000029;)
+
+# CVE-2017-12611
+alert tcp any any -> any any (msg:"Apache Struts2 OGNL Injection RCE (CVE-2017-12611)"; flow:to_server,established; http.uri; content:"%{"; content:"DEFAULT_MEMBER_ACCESS"; nocase; content:"ProcessBuilder"; nocase; sid:201712611; rev:1;)
+
+# CVE-2017-12635
+alert http any any -> any any (msg:"CVE-2017-12635 Apache CouchDB Privilege Escalation - Duplicate Roles Keys"; flow:to_server,established; http.method; content:"PUT"; http.uri; content:"/_users/org.couchdb.user:"; nocase; http.request_body; content:"\"roles\""; content:"\"roles\""; distance:1; within:500; content:"_admin"; nocase; sid:201712635; rev:1; metadata: cve CVE-2017-12635; classtype:privilege-escalation; reference:url,https://nvd.nist.gov/vuln/detail/CVE-2017-12635;)
+
+# CVE-2017-14849
+alert http any any -> any any (msg:"CVE-2017-14849 Node.js 8.5.0 directory traversal via unnormalized '..' request path"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/../"; fast_pattern; content:"etc/passwd"; nocase; pkt_data; pcre:"/\/\.\.\/.+\/etc\/passwd/i"; sid:201714849; rev:1; reference:cve,CVE-2017-14849;)
+
+# CVE-2017-16894
+alert http any any -> any any (msg:"CVE-2017-16894 Laravel Framework .env Sensitive Information Disclosure (direct request for /.env)"; flow:established,to_server; http.uri; content:"/.env"; classtype:attempted-recon; reference:cve,2017-16894; sid:201716894; rev:1;)
+
+# CVE-2017-5595
+alert http any any -> any any (msg:"CVE-2017-5595 ZoneMinder web/views/file.php local file disclosure via path traversal in view=file request (root index.php)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"index.php"; nocase; content:"view=file"; nocase; pkt_data; pcre:"/(?:[?&]|^)path=[^&]*(?:[.][.]|%2e%2e)/i"; sid:20175595; rev:1; reference:cve,CVE-2017-5595;)
+alert http any any -> any any (msg:"CVE-2017-5595 ZoneMinder web/views/file.php local file disclosure via path traversal in view=file request (/zm/ index.php)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/zm/index.php"; nocase; content:"view=file"; nocase; pkt_data; pcre:"/(?:[?&]|^)path=[^&]*(?:[.][.]|%2e%2e)/i"; sid:20175596; rev:1; reference:cve,CVE-2017-5595;)
+
+# CVE-2017-8917
+alert http any any -> any any (msg:"CVE-2017-8917 Joomla com_fields SQL Injection - updatexml"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"option=com_fields"; nocase; content:"view=fields"; nocase; content:"layout=modal"; nocase; content:"list[fullordering]"; nocase; content:"updatexml"; nocase; content:"concat"; nocase; classtype:web-application-attack; sid:20178917; rev:1;)
+
+# CVE-2018-11510
+alert http any any -> any any (msg:"CVE-2018-11510 ASUSTOR ADM aggrecate_js.cgi unauthenticated RCE"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/portal/apis/aggrecate_js.cgi"; nocase; http.uri; content:"script="; nocase; http.uri; content:"|22 26|"; distance:0; within:100; http.uri; content:"|26 22|"; distance:0; within:100; metadata:cve CVE-2018-11510; sid:201811510; rev:1;)
+
+# CVE-2018-12909
+alert http any any -> any any (msg:"CVE-2018-12909 Webgrind fileviewer LFI"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/index.php"; nocase; pkt_data; content:"op=fileviewer"; nocase; content:"file="; nocase; content:"/etc/passwd"; nocase; distance:0; sid:201812909; rev:1;)
+
+# CVE-2018-14933
+alert http any any -> any any (msg:"CVE-2018-14933 NUUO NVRmini upgrade_handle.php Command Injection"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/upgrade_handle.php"; nocase; content:"cmd=writeuploaddir"; nocase; content:"uploaddir="; nocase; content:"%27"; distance:0; within:100; content:"|3b|"; distance:0; within:100; metadata:cve CVE-2018-14933; classtype:web-application-attack; sid:201814933; rev:1;)
+
+# CVE-2018-19367
+alert http any any -> any any (msg:"CVE-2018-19367 Mastodon Stored XSS via Status Creation"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/api/v1/statuses"; nocase; http.request_body; content:"<svg"; nocase; content:"onload"; nocase; distance:0; within:20; sid:201819367; rev:1;)
+alert http any any -> any any (msg:"CVE-2018-19367 Portainer Unauthorized Admin Initialization"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/api/users/admin/init"; nocase; http.request_body; content:"password"; nocase; sid:201819368; rev:1;)
+alert http any any -> any any (msg:"CVE-2018-19367 Portainer Admin Check Probe"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/api/users/admin/check"; nocase; sid:201819369; rev:1;)
+alert http any any -> any any (msg:"CVE-2018-19367 Portainer Admin Check - Unauthorized Admin Creation Attempt"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/api/users/admin/check"; nocase; sid:201819370; rev:1;)
+
+# CVE-2018-6910
+alert http any any -> any any (msg:"CVE-2018-6910 DedeCMS Path Disclosure - downmix.inc.php"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/include/downmix.inc.php"; nocase; sid:20186910; rev:1;)
+alert http any any -> any any (msg:"CVE-2018-6910 DedeCMS Path Disclosure - inc_archives_functions.php"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/inc/inc_archives_functions.php"; nocase; sid:20186911; rev:1;)
+
+# CVE-2018-7662
+alert http any any -> any any (msg:"CVE-2018-7662 Couch CMS Direct Bundled PHP Request Full Path Disclosure (includes/mysql2i/mysql2i.func.php)"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/includes/mysql2i/mysql2i.func.php"; nocase; fast_pattern; pcre:"/^\/includes\/mysql2i\/mysql2i\.func\.php(?:\?|$)/i"; sid:20187662; rev:1; reference:cve,CVE-2018-7662;)
+alert http any any -> any any (msg:"CVE-2018-7662 Couch CMS Direct Bundled PHP Request Full Path Disclosure (addons/phpmailer/phpmailer.php)"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/addons/phpmailer/phpmailer.php"; nocase; fast_pattern; pcre:"/^\/addons\/phpmailer\/phpmailer\.php(?:\?|$)/i"; sid:20187663; rev:1; reference:cve,CVE-2018-7662;)
+
+# CVE-2018-9205
+alert http any any -> any any (msg:"CVE-2018-9205 avatar_uploader view.php Path Traversal"; flow:established,to_server; http.method; content:"GET"; nocase; http.uri.raw; content:"/sites/all/modules/avatar_uploader/lib/demo/view.php"; nocase; http.uri.raw; content:"file="; nocase; http.uri.raw; content:"../"; nocase; sid:20189205; rev:1;)
+
+# CVE-2019-0230
+alert http any any -> any any (msg:"Apache Struts 2 Forced Double OGNL Evaluation RCE (CVE-2019-0230)"; flow:established,to_server; http.uri; content:"%{"; pcre:"/%\{[^}]*[()#@*+][^}]*\}/"; sid:20190230; rev:1; reference:cve,CVE-2019-0230;)
+
+# CVE-2019-10692
+alert http any any -> any any (msg:"CVE-2019-10692 WP Google Maps REST API SQL Injection"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"rest_route=/wpgmza/v1/markers"; nocase; http.uri; content:"filter="; http.uri; content:"fields="; http.uri; content:"user()"; nocase; sid:201910692; rev:1;)
+alert http any any -> any any (msg:"CVE-2019-10692 WP Google Maps REST API SQL Injection - UNION variant"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"rest_route=/wpgmza/v1/markers"; nocase; http.uri; content:"filter="; http.uri; content:"fields="; http.uri; content:"from"; nocase; http.uri; content:"--"; sid:201910693; rev:1;)
+
+# CVE-2019-16057
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"CVE-2019-16057 D-Link DNS-320 login_mgr.cgi Command Injection (URL-encoded pipe)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/login_mgr.cgi"; nocase; content:"cmd=login"; nocase; content:"port="; nocase; content:"%7C"; nocase; sid:201916057; rev:1;)
+
+# CVE-2019-16313
+alert http any any -> any any (msg:"CVE-2019-16313"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/action/usermanager.htm"; http.request_header; content:"Accept"; content:"|2a 2f 2a|"; sid:201916313; rev:2;)
+
+# CVE-2019-17506
+alert http any any -> any any (msg:"CVE-2019-17506 D-Link Router Authentication Bypass via getcfg.php"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/getcfg.php"; nocase; http.request_body; content:"SERVICES=DEVICE.ACCOUNT"; nocase; content:"AUTHORIZED_GROUP=1"; nocase; pcre:"/AUTHORIZED_GROUP=1(%0a|%0d%0a|\n|\r\n)/i"; sid:201917506; rev:1;)
+
+# CVE-2019-18370
+alert tcp any any -> any any (msg:"CVE-2019-18370 Xiaomi Mi WiFi R3G Path Traversal - extdisks"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/api-third-party/download/extdisks"; nocase; content:"../"; sid:201918370; rev:1;)
+alert tcp any any -> any any (msg:"CVE-2019-18370 Xiaomi Mi WiFi R3G Command Injection - netspeed"; flow:established,to_server; http.uri; content:"/api/xqnetdetect/netspeed"; nocase; http.request_body; pcre:"/[\x3b\x26\x7c\x60\x24\x28\x29]/"; sid:201918371; rev:1;)
+
+# CVE-2019-1898
+alert http any any -> any any (msg:"Cisco RV110W/RV130W/RV215W Unauthenticated Syslog File Access (CVE-2019-1898)"; flow:established,to_server; http.method; content:"POST"; http.uri.raw; content:"_syslog.txt"; sid:20191898; rev:1;)
+
+# CVE-2019-3403
+alert http any any -> any any (msg:"CVE-2019-3403 Jira User Picker Username Enumeration"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/rest/api/2/user/picker"; nocase; content:"query="; nocase; pcre:"/[?&]query=[^&]{2,}/i"; sid:20193403; rev:2;)
+
+# CVE-2019-9922
+alert http any any -> any any (msg:"CVE-2019-9922: Harmis JE Messenger Joomla! Directory Traversal"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/index.php/component/jemessenger/box_details"; nocase; http.uri; content:"task=download"; nocase; http.uri.raw; content:"dw_file="; nocase; http.uri.raw; content:"../"; distance:0; within:200; sid:20199922; rev:1;)
+
+# CVE-2020-11991
+alert http any any -> any any (msg:"CVE-2020-11991 - Apache Cocoon XXE XML External Entity Injection"; http.method; content:"POST"; http.request_body; content:"<!DOCTYPE"; nocase; content:"SYSTEM"; nocase; distance:0; within:200; sid:202011991; rev:1;)
+
+# CVE-2020-12127
+alert http any any -> any any (msg:"CVE-2020-12127 WAVLINK WN530H4 unauthenticated settings export via /cgi-bin/ExportAllSettings.sh"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/cgi-bin/ExportAllSettings.sh"; startswith; pcre:"/^\/cgi-bin\/ExportAllSettings\.sh(?:\?|$)/"; sid:202012127; rev:1; reference:cve,CVE-2020-12127;)
+
+# CVE-2020-13937
+alert http any any -> any any (msg:"CVE-2020-13937 Apache Kylin Unauthenticated Configuration Disclosure"; flow:to_server,established; http.method; content:"GET"; http.uri; content:"/kylin/api/admin/config"; nocase; classtype:web-application-attack; sid:202013937; rev:1;)
+
+# CVE-2020-13945
+alert http any any -> any any (msg:"CVE-2020-13945 Apache APISIX Admin API Default Token Access"; flow:established,to_server; http.header.raw; content:"X-API-KEY|3a| edd1c9f034335f136f87ad84b625c8f1"; nocase; http.uri; content:"/apisix/admin/"; nocase; sid:202013945; rev:2;)
+alert http any any -> any any (msg:"CVE-2020-13945 Apache APISIX Malicious Route Creation via Default Token"; flow:established,to_server; http.method; content:"PUT"; http.uri; content:"/apisix/admin/routes"; nocase; http.header.raw; content:"X-API-KEY|3a| edd1c9f034335f136f87ad84b625c8f1"; nocase; http.request_body; content:"script"; nocase; content:"io.popen"; nocase; distance:0; within:500; sid:202013946; rev:2;)
+
+# CVE-2020-17519
+alert http any any -> any any (msg:"Apache Flink Directory Traversal - CVE-2020-17519"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"jobmanager/logs"; pkt_data; content:"..%252f"; distance:0; nocase; sid:202017519; rev:2; classtype:web-application-attack; reference:cve,2020-17519; metadata:created_at 2026-08-31;)
+
+# CVE-2020-17530
+alert http any any -> any any (msg:"Apache Struts2 Forced OGNL Evaluation RCE (CVE-2020-17530)"; flow:established,to_server; http.method; content:"POST"; http.content_type; content:"multipart/form-data"; http.request_body; content:"BeanMap"; nocase; content:"setBean"; nocase; distance:0; within:500; content:"excludedClasses"; nocase; distance:0; within:500; content:"freemarker.template.utility.Execute"; nocase; distance:0; within:500; metadata:cve CVE-2020-17530; classtype:web-application-attack; sid:202017530; rev:2;)
+
+# CVE-2020-20300
+alert http any any -> any any (msg:"CVE-2020-20300 WeiPHP 5.0 wp_where SQL injection via uid[0]=exp expression injection in bind_follow (public front controller)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/public/index.php/home/index/bind_follow"; nocase; pkt_data; pcre:"/uid(?:\[|%5b)0(?:\]|%5d)(?:=|%3d)(?:exp|%65%78%70)/i"; pcre:"/(?:updatexml|extractvalue|concat|benchmark|sleep)(?:\(|%28)/i"; reference:cve,CVE-2020-20300; sid:202020300; rev:2;)
+alert http any any -> any any (msg:"CVE-2020-20300 WeiPHP 5.0 wp_where SQL injection via uid[0]=exp expression injection in bind_follow (root front controller)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/index.php/home/index/bind_follow"; nocase; pkt_data; pcre:"/uid(?:\[|%5b)0(?:\]|%5d)(?:=|%3d)(?:exp|%65%78%70)/i"; pcre:"/(?:updatexml|extractvalue|concat|benchmark|sleep)(?:\(|%28)/i"; reference:cve,CVE-2020-20300; sid:202020301; rev:2;)
+alert http any any -> any any (msg:"CVE-2020-20300 WeiPHP 5.0 wp_where SQL injection via uid[0]=exp expression injection in bind_follow (path-agnostic route)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"bind_follow"; nocase; pkt_data; pcre:"/uid(?:\[|%5b)0(?:\]|%5d)(?:=|%3d)(?:exp|%65%78%70)/i"; pcre:"/(?:updatexml|extractvalue|concat|benchmark|sleep)(?:\(|%28)/i"; reference:cve,CVE-2020-20300; sid:202020302; rev:2;)
+
+# CVE-2020-21224
+alert tcp any any -> any any (msg:"CVE-2020-21224 Inspur ClusterEngine RCE via login command injection - backtick"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/login"; nocase; http.content_type; content:"application/x-www-form-urlencoded"; http.request_body; content:"op=login"; pkt_data; content:"username="; content:"|60|"; sid:202021224; rev:2;)
+alert tcp any any -> any any (msg:"CVE-2020-21224 Inspur ClusterEngine RCE via login command injection - dollar subshell"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/login"; nocase; http.content_type; content:"application/x-www-form-urlencoded"; http.request_body; content:"op=login"; pkt_data; content:"username="; content:"|24 28|"; sid:202021225; rev:2;)
+
+# CVE-2020-25078
+alert http any any -> any any (msg:"D-Link DCS-2530L and DCS-2670L Information Disclosure (CVE-2020-25078)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/config/getuser"; content:"index=0"; sid:202025078; rev:2;)
+
+# CVE-2020-26073
+alert http any any -> any any (msg:"Cisco SD-WAN vManage Directory Traversal (CVE-2020-26073)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/dataservice/disasterrecovery/download/token/"; nocase; pkt_data; content:"%2E%2E%2F"; nocase; distance:0; sid:202026073; rev:1;)
+
+# CVE-2020-26413
+alert http any any -> any any (msg:"CVE-2020-26413 GitLab GraphQL Information Disclosure - autocompleteUsers Email Leak"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/api/graphql"; nocase; http.request_body; content:"autocompleteUsers"; nocase; content:"email"; nocase; http.header; content:"Content-Type: application/json"; nocase; sid:202026413; rev:1;)
+
+# CVE-2020-35736
+alert http any any -> any any (msg:"GateOne 1.1 Arbitrary File Download via Directory Traversal (CVE-2020-35736)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/downloads/"; nocase; http.uri.raw; content:"..%2f"; nocase; sid:202035736; rev:1;)
+
+# CVE-2020-5284
+alert http any any -> any any (msg:"CVE-2020-5284 Next.js Directory Traversal - Access to .next dist files"; flow:established,to_server; http.method; content:"GET"; nocase; http.uri.raw; content:"/_next/static"; nocase; content:"/../"; distance:0; within:30; metadata: cve CVE-2020-5284; sid:20205284; rev:1;)
+
+# CVE-2020-7961
+alert http any any -> any any (msg:"CVE-2020-7961 Liferay JSONWS Deserialization RCE - Exploit Trigger"; flow:established,to_server; http.method; content:"POST"; nocase; http.uri.raw; content:"/api/jsonws/invoke"; nocase; http.request_body; content:"expandocolumn"; nocase; content:"add-column"; nocase; content:"WrapperConnectionPoolDataSource"; nocase; sid:20207961; rev:1;)
+alert http any any -> any any (msg:"CVE-2020-7961 Liferay JSONWS Deserialization RCE - Java Serialized Payload"; flow:established,to_server; http.method; content:"POST"; nocase; http.uri.raw; content:"/api/jsonws/invoke"; nocase; http.request_body; content:"HexAsciiSerializedMap"; nocase; content:"ACED"; nocase; sid:20207962; rev:1;)
+
+# CVE-2020-9597
+alert http any any -> any any (msg:"CVE-2020-9597 Craft CMS SEOmatic SSTI via uri parameter"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/actions/seomatic/meta-container/meta-link-container/"; nocase; content:"uri="; nocase; pcre:"/uri=[^&]*%7[Bb]%7[Bb]/"; sid:20209597; rev:1;)
+
+# CVE-2021-2109
+alert http any any -> any any (msg:"CVE-2021-2109: Oracle WebLogic Server Console JNDI Injection via Path Traversal"; flow:established,to_server; http.method; content:"GET"; nocase; http.uri; content:"/console/css/%252e%252e%252f/consolejndi.portal"; nocase; content:"JNDIBindingPortlethandle"; nocase; content:"_pageLabel=JNDIBindingPageGeneral"; nocase; sid:20212109; rev:1;)
+
+# CVE-2021-21234
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"CVE-2021-21234 Spring Boot Actuator Logview Directory Traversal"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/manage/log/view"; content:"base="; nocase; content:"../"; distance:0; within:30; metadata:cve CVE-2021-21234; classtype:web-application-attack; sid:202121234; rev:2;)
+
+# CVE-2021-21287
+alert http any any -> any any (msg:"CVE-2021-21287 MinIO SSRF - web.LoginSTS JSON-RPC Request"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/minio/webrpc"; nocase; http.request_body; content:"web.LoginSTS"; nocase; content:"jsonrpc"; nocase; sid:202121287; rev:1;)
+
+# CVE-2021-21402
+alert http any any -> any any (msg:"CVE-2021-21402 Jellyfin Arbitrary File Read - HLS Backslash Path Traversal"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/hls/"; pkt_data; content:"..%5C"; distance:0; content:"/stream.mp3/"; distance:0; sid:202121402; rev:2;)
+alert http any any -> any any (msg:"CVE-2021-21402 Jellyfin Arbitrary File Read - Stream mediaSourceId Path Traversal"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/stream"; content:"static=true"; distance:0; content:"mediaSourceId=..%2F"; distance:0; sid:202121403; rev:2;)
+
+# CVE-2021-21975
+alert http any any -> any any (msg:"CVE-2021-21975 SSRF - vRealize Operations Manager /casa/nodes/thumbprints"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/casa/nodes/thumbprints"; http.request_header; content:"Content-Type: application/json"; nocase; http.request_body; content:"|5b 22|"; content:"|22 5d|"; distance:0; within:256; pcre:"/\x5b\x22(127\.\d{1,3}\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|localhost)/i"; sid:202121975; rev:2;)
+
+# CVE-2021-22214
+alert http any any -> any any (msg:"CVE-2021-22214 GitLab CI Lint SSRF via include remote"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/api/v4/ci/lint"; http.content_type; content:"application/json"; http.request_body; content:"include_merged_yaml"; content:"include|3a|"; content:"remote|3a|"; sid:202122214; rev:5;)
+
+# CVE-2021-22986
+alert http any any -> any any (msg:"CVE-2021-22986 F5 BIG-IP iControl REST Unauthenticated RCE"; flow:to_server,established; http.method; content:"POST"; nocase; http.uri; content:"/mgmt/tm/util/bash"; nocase; fast_pattern; http.request_body; content:"\"command\":\"run\""; nocase; content:"\"utilCmdArgs\""; nocase; sid:202122986; rev:1;)
+
+# CVE-2021-24762
+alert http any any -> any any (msg:"CVE-2021-24762 Perfect Survey < 1.5.2 - Unauthenticated SQL Injection (question_id)"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/wp-admin/admin-ajax.php"; content:"action=get_question"; content:"question_id="; nocase; content:"union select"; nocase; distance:0; within:200; sid:202124762; rev:1;)
+alert http any any -> any any (msg:"CVE-2021-24762 Perfect Survey < 1.5.2 - Unauthenticated SQL Injection (question_id) - Broad"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/wp-admin/admin-ajax.php"; content:"action=get_question"; content:"question_id="; nocase; pcre:"/question_id=[^&]*?(union|select|from|where|sleep|benchmark|concat|char|md5|substr)/i"; sid:202124763; rev:1;)
+
+# CVE-2021-24931
+alert http any any -> any any (msg:"CVE-2021-24931 SQL Injection - Secure Copy Content Protection sccp_id parameter"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/wp-admin/admin-ajax.php"; http.uri.raw; content:"action=ays_sccp_results_export_file"; http.uri.raw; content:"sccp_id"; http.uri.raw; content:"UNION"; nocase; http.uri.raw; content:"SELECT"; nocase; sid:202124931; rev:1;)
+
+# CVE-2021-26084
+alert tcp any any -> any any (msg:"CVE-2021-26084 - Atlassian Confluence OGNL Injection via doenterpagevariables.action"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/pages/doenterpagevariables.action"; http.request_body; content:"queryString="; nocase; content:"#{"; distance:0; within:200; sid:202126084; rev:2; classtype:web-application-attack; reference:cve,2021-26084; metadata:attack_target Confluence,attack_vector OGNL Injection;)
+
+# CVE-2021-26086
+alert http any any -> any any (msg:"CVE-2021-26086 - Jira Path Traversal to WEB-INF"; flow:to_server,established; http.method; content:"GET"; http.uri; content:"/s/"; nocase; content:"/_/"; nocase; content:"WEB-INF"; nocase; sid:202126086; rev:1; metadata: cve CVE-2021-26086; classtype:web-application-attack;)
+
+# CVE-2021-26855
+alert http any any -> any any (msg:"CVE-2021-26855 Exchange SSRF - AnonResource Backend Cookie"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/owa/auth/"; nocase; http.cookie; content:"X-AnonResource=true"; nocase; content:"X-AnonResource-Backend="; nocase; content:"X-BEResource="; nocase; content:"|7e|3"; nocase; sid:202126855; rev:3;)
+
+# CVE-2021-26920
+alert http any any -> any any (msg:"CVE-2021-26920 Apache Druid HTTP InputSource LFI via file:// URI"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/druid/indexer/v1/sampler"; nocase; http.request_body; content:"\"uris\""; nocase; content:"file://"; nocase; sid:202126920; rev:2;)
+
+# CVE-2021-27905
+alert http any any -> any any (msg:"EXPLOIT Apache Solr ReplicationHandler SSRF via masterUrl to internal loopback target (CVE-2021-27905)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/replication"; nocase; pkt_data; content:"command=fetchindex"; nocase; content:"masterUrl="; nocase; content:"127.0."; nocase; distance:0; within:80; reference:cve,2021-27905; metadata:affected_product Apache_Solr, attack_target Server, deployment Perimeter, signature_severity Major, tag SSRF; sid:202127905; rev:2;)
+alert http any any -> any any (msg:"EXPLOIT Apache Solr ReplicationHandler SSRF via leaderUrl alias to link-local metadata target (CVE-2021-27905)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/replication"; nocase; pkt_data; content:"command=fetchindex"; nocase; content:"leaderUrl="; nocase; content:"169.254."; nocase; distance:0; within:80; reference:cve,2021-27905; metadata:affected_product Apache_Solr, attack_target Server, deployment Perimeter, signature_severity Major, tag SSRF; sid:202127906; rev:2;)
+
+# CVE-2021-28164
+alert http any any -> any any (msg:"CVE-2021-28164 Eclipse Jetty %2e Path Traversal to WEB-INF"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/WEB-INF/"; nocase; http.uri.raw; content:"%2e"; nocase; sid:202128164; rev:2;)
+alert http any any -> any any (msg:"CVE-2021-28164 Eclipse Jetty Dot-Segment Path Traversal to WEB-INF"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/./WEB-INF/"; nocase; sid:202128165; rev:1;)
+
+# CVE-2021-28169
+alert http any any -> any any (msg:"CVE-2021-28169 Eclipse Jetty ConcatServlet Doubly-Encoded Path Traversal to WEB-INF (servlet mapped /static)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"57EB-INF"; nocase; pkt_data; pcre:"/\/static\?\/?%(?:25)?57EB-INF\//i"; sid:202128169; rev:1; reference:cve,CVE-2021-28169;)
+alert http any any -> any any (msg:"CVE-2021-28169 Eclipse Jetty ConcatServlet Doubly-Encoded Path Traversal to WEB-INF (servlet mapped /concat)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"57EB-INF"; nocase; pkt_data; pcre:"/\/concat\?\/?%(?:25)?57EB-INF\//i"; sid:202128170; rev:1; reference:cve,CVE-2021-28169;)
+
+# CVE-2021-28377
+alert http any any -> any any (msg:"CVE-2021-28377 ChronoForums 2.0.11 avatar 'av' directory traversal arbitrary file read"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/component/chronoforums2/profiles/avatar/"; fast_pattern; content:"tvout=file"; distance:0; content:"av="; distance:0; pcre:"/av=[^&]*(?:\.\.|%2e%2e)/R"; reference:cve,2021-28377; sid:202128377; rev:1;)
+alert http any any -> any any (msg:"CVE-2021-28377 ChronoForums avatar directory traversal in 'av' query parameter"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/component/chronoforums2/profiles/avatar/"; fast_pattern; pkt_data; pcre:"/^(?=[^#]*[?&]tvout=file)(?=[^#]*[?&]av=[^&]*(?:\.\.|%2e%2e))/i"; reference:cve,2021-28377; sid:202128378; rev:1;)
+
+# CVE-2021-3019
+alert http any any -> any any (msg:"CVE-2021-3019 ffay lanproxy 0.1 Directory Traversal to conf/config.properties via raw ../ dot-segments"; flow:established,to_server; pkt_data; pcre:"/GET \/(?:\.\.\/)+conf\/config\.properties/"; sid:20213019; rev:1; reference:cve,CVE-2021-3019;)
+
+# CVE-2021-3223
+alert http any any -> any any (msg:"CVE-2021-3223 Node-RED-Dashboard ui_base/js directory traversal via encoded ../ (..%2f)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/ui_base/js/"; fast_pattern; content:"..%2f"; nocase; distance:0; within:16; pkt_data; pcre:"/\/ui_base\/js\/(?:\.\.(?:%2f|%252f))+/i"; sid:20213223; rev:1; reference:cve,CVE-2021-3223;)
+alert http any any -> any any (msg:"CVE-2021-3223 Node-RED-Dashboard ui_base/js directory traversal with encoded dots and separators (%2e%2e%2f)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/ui_base/js/"; fast_pattern; pkt_data; pcre:"/\/ui_base\/js\/(?:(?:%2e){2}(?:%2f|%252f|%5c)){2,}/i"; sid:20213224; rev:1; reference:cve,CVE-2021-3223;)
+
+# CVE-2021-32305
+alert http any any -> any any (msg:"CVE-2021-32305 WebSVN search.php Command Injection"; http.method; content:"GET"; http.uri; content:"/search.php"; nocase; content:"search="; nocase; pcre:"/search=[^&]*[\x22\x27\x3b\x7c\x60\x24\x28\x29]|search=[^&]*%(22|27|3[bB]|7[cC]|60|24|28|29)/"; sid:202132305; rev:1;)
+
+# CVE-2021-34187
+alert http any any -> any any (msg:"CVE-2021-34187 Chamilo <= 1.11.14 model.ajax.php searchField UNION-based SQL injection"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/main/inc/ajax/model.ajax.php"; nocase; pkt_data; pcre:"/searchField(?:=|%3d)1(?:\)|%29){2}and(?:\(|%28)1(?:\)|%29)(?:\s|\+|%20)+union(?:\s|\+|%20)+all(?:\s|\+|%20)+select/i"; reference:cve,CVE-2021-34187; sid:202134187; rev:2;)
+alert http any any -> any any (msg:"CVE-2021-34187 Chamilo <= 1.11.14 model.ajax.php searchField UNION extractvalue error-based SQL injection"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/main/inc/ajax/model.ajax.php"; nocase; pkt_data; pcre:"/searchField(?:=|%3d)1(?:\)|%29){2}and(?:\(|%28)1(?:\)|%29)(?:\s|\+|%20)+union(?:\s|\+|%20)+all(?:\s|\+|%20)+select/i"; http.uri.raw; content:"extractvalue"; nocase; reference:cve,CVE-2021-34187; sid:202134188; rev:2;)
+
+# CVE-2021-34805
+alert http any any -> any any (msg:"CVE-2021-34805 FAUST iServer %2e%2e%5c directory traversal attempt"; flow:established,to_server; http.uri.raw; content:"%2e%2e%5c"; nocase; pkt_data; pcre:"/(?:%2e%2e%5c){2,}/i"; sid:202134805; rev:1; reference:cve,CVE-2021-34805;)
+alert http any any -> any any (msg:"CVE-2021-34805 FAUST iServer backslash directory traversal (decoded)"; flow:established,to_server; http.uri; content:"..|5c|..|5c|"; sid:202134806; rev:1; reference:cve,CVE-2021-34805;)
+
+# CVE-2021-36260
+alert http any any -> any any (msg:"CVE-2021-36260 - Hikvision Command Injection via webLanguage"; flow:established,to_server; http.method; content:"PUT"; http.uri.raw; content:"/SDK/webLanguage"; nocase; http.request_body; content:"<language>"; nocase; content:"$("; distance:0; within:100; http.request_header; content:"Content-Type: application/x-www-form-urlencoded"; nocase; sid:202136260; rev:2;)
+
+# CVE-2021-37292
+alert http any any -> any any (msg:"CVE-2021-37292 KevinLAB 4ST BEMS 1.0.0 Undocumented Backdoor Account Login Attempt (kevinlab/kevin003)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/http/index.php"; http.request_header; content:"application/x-www-form-urlencoded"; nocase; http.request_body; content:"requester=login"; content:"request=login"; content:"kevinlab"; content:"kevin003"; reference:cve,2021-37292; classtype:attempted-admin; sid:202137292; rev:2;)
+
+# CVE-2021-40438
+alert http any any -> any any (msg:"Apache mod_proxy SSRF CVE-2021-40438"; flow:established,to_server; http.uri.raw; content:"unix:"; nocase; sid:202140438; rev:4;)
+alert http any any -> any any (msg:"Apache mod_proxy SSRF CVE-2021-40438 pipe-separator"; flow:established,to_server; http.uri.raw; content:"unix:"; nocase; content:"|7C|"; distance:0; within:2000; sid:202140439; rev:4;)
+alert http any any -> any any (msg:"Apache mod_proxy SSRF CVE-2021-40438 urlencoded-pipe"; flow:established,to_server; http.uri.raw; content:"unix:"; nocase; content:"|25 37 43|"; distance:0; within:2000; sid:202140440; rev:3;)
+
+# CVE-2021-40539
+alert http any any -> any any (msg:"Zoho ManageEngine ADSelfService Plus REST API Auth Bypass via Dot-Segment Traversal to LogonCustomization (CVE-2021-40539)"; flow:established,to_server; http.method; content:"POST"; http.uri.raw; content:"/./RestAPI/LogonCustomization"; nocase; http.request_header; content:"application/x-www-form-urlencoded"; nocase; http.request_body; content:"methodToCall=previewMobLogo"; nocase; sid:202140539; rev:3; reference:cve,CVE-2021-40539; classtype:web-application-attack;)
+
+# CVE-2021-41174
+alert http any any -> any any (msg:"CVE-2021-41174 Grafana AngularJS XSS - URL-Encoded Interpolation in URI"; http.uri; content:"/dashboard/snapshot/"; nocase; content:"%7B%7Bconstructor.constructor"; nocase; sid:202141174; rev:1;)
+alert http any any -> any any (msg:"CVE-2021-41174 Grafana AngularJS XSS - Literal Interpolation in URI"; http.uri; content:"/dashboard/snapshot/"; nocase; content:"{{constructor.constructor"; nocase; sid:202141175; rev:1;)
+
+# CVE-2021-41277
+alert http any any -> any any (msg:"CVE-2021-41277 Metabase GeoJSON LFI - file:// URL in /api/geojson"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/api/geojson"; nocase; content:"url"; nocase; distance:0; content:"file:"; nocase; distance:0; metadata: cve CVE-2021-41277; classtype:web-application-attack; sid:202141277; rev:2;)
+
+# CVE-2021-41773
+alert http any any -> any any (msg:"CVE-2021-41773 Apache HTTP Server 2.4.49 CGI ScriptAlias Escape via Encoded Dot-Segments in Request Path (command execution attempt)"; flow:established,to_server; http.method; content:"POST"; http.uri.raw; content:"/cgi-bin/"; nocase; content:"%2e"; nocase; pkt_data; pcre:"/^[^?]*\/cgi-bin\/(?:(?:\.%2e|%2e\.|%2e%2e)\/){2,}/i"; sid:202141773; rev:1; reference:cve,CVE-2021-41773; classtype:web-application-attack;)
+alert http any any -> any any (msg:"CVE-2021-41773 Apache HTTP Server 2.4.49 Encoded Dot-Segment Path Traversal in Request Path (file disclosure attempt)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"%2e"; nocase; pkt_data; pcre:"/^[^?]*(?:(?:\.%2e|%2e\.|%2e%2e)\/){2,}/i"; sid:202141774; rev:1; reference:cve,CVE-2021-41773; classtype:web-application-attack;)
+
+# CVE-2021-42002
+alert http any any -> any any (msg:"CVE-2021-42002 Zoho ManageEngine ADManager Plus Path Filter Bypass JSP Upload RCE"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/|3b|AAA/MobileAPI/WC/PasswordExpiryNotification"; content:"operation=fileAttachment"; http.request_header; content:"multipart/form-data"; nocase; http.request_body; content:"UPLOADED_FILE"; content:"filename="; content:".jspx"; nocase; content:"<jsp:"; nocase; sid:202142002; rev:1; reference:cve,CVE-2021-42002;)
+
+# CVE-2021-42886
+alert http any any -> any any (msg:"TOTOLINK EX1200T Unauthenticated Configuration Disclosure (CVE-2021-42886)"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/cgi-bin/ExportSettings.sh"; startswith; content:"/cgi-bin/ExportSettings.sh"; endswith; content:!"?"; http.request_header; content:!"Authorization:"; nocase; content:!"Cookie:"; nocase; sid:202142886; rev:1; metadata:cve CVE-2021-42886; classtype:attempted-recon; reference:url,nvd.nist.gov/vuln/detail/CVE-2021-42886;)
+
+# CVE-2021-43287
+alert http any any -> any any (msg:"CVE-2021-43287 GoCD Business Continuity Add-on Path Traversal"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/go/add-on/business-continuity/api/plugin"; nocase; pkt_data; content:"pluginName="; nocase; content:".."; distance:0; within:10; sid:202143287; rev:2;)
+
+# CVE-2021-43734
+alert http any any -> any any (msg:"CVE-2021-43734 kkFileview arbitrary file read via getCorsFile"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/getCorsFile"; nocase; http.uri; content:"file|3a 2f 2f|"; nocase; sid:202143734; rev:1;)
+alert http any any -> any any (msg:"CVE-2021-43734 kkFileview arbitrary file read via getCorsFile (raw)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/getCorsFile"; nocase; http.uri.raw; content:"file|3a 2f 2f|"; nocase; sid:202143735; rev:1;)
+
+# CVE-2021-43798
+alert http any any -> any any (msg:"CVE-2021-43798 Grafana Plugin Directory Traversal Arbitrary File Read"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/public/plugins/"; pkt_data; pcre:"/\/public\/plugins\/[^\/]+\/(?:\.\.|%2e%2e|%252e%252e)(?:%2f|\/|%5c|\\)/i"; sid:202143798; rev:2; reference:cve,CVE-2021-43798;)
+
+# CVE-2021-44228
+alert http any any -> any any (msg:"CVE-2021-44228 Apache Log4j2 JNDI lookup injection via HTTP request header (Log4Shell)"; flow:established,to_server; http.request_header; content:"${jndi:"; nocase; pcre:"/\$\{jndi:(?:ldaps?|rmi|dns|iiop|http):\/\//i"; sid:202144228; rev:1; reference:cve,CVE-2021-44228;)
+alert http any any -> any any (msg:"CVE-2021-44228 Apache Log4j2 JNDI lookup injection via HTTP request body parameter (Log4Shell)"; flow:established,to_server; http.request_body; content:"jndi"; nocase; pcre:"/(?:\$\{jndi:|%24%7bjndi)(?:%3a|:)?(?:ldaps?|rmi|dns|iiop)/i"; sid:202144229; rev:1; reference:cve,CVE-2021-44228;)
+alert http any any -> any any (msg:"CVE-2021-44228 Apache Log4j2 JNDI lookup injection via HTTP URI query parameter (Log4Shell)"; flow:established,to_server; http.uri; content:"ndi:"; nocase; pcre:"/\$\{(?:\$\{[^}]{1,30}\})?j?ndi:(?:\$\{[^}]{1,30}\})?l?daps?:\/\//i"; sid:202144230; rev:1; reference:cve,CVE-2021-44228;)
+
+# CVE-2021-44529
+alert http any any -> any any (msg:"Ivanti EPM CSA Code Injection CVE-2021-44529"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/client/index.php"; nocase; http.cookie; content:"c=c3lzdGVt"; fast_pattern; content:"Ow=="; distance:0; within:30; sid:202144529; rev:1;)
+alert http any any -> any any (msg:"Ivanti EPM CSA Code Injection CVE-2021-44529"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/client/index.php"; nocase; http.cookie; content:"c="; content:"c3lzdGVt"; distance:0; within:20; content:"Ow=="; distance:0; within:30; sid:202144530; rev:1;)
+
+# CVE-2021-45232
+alert http any any -> any any (msg:"CVE-2021-45232 Apache APISIX Dashboard unauthenticated Manager API config export (gin route auth bypass)"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/apisix/admin/migrate/export"; fast_pattern; pcre:"/^\/apisix\/admin\/migrate\/export(?:[?#]|$)/"; classtype:attempted-recon; metadata:cve CVE-2021-45232; sid:202145232; rev:1; reference:cve,CVE-2021-45232;)
+
+# CVE-2021-46371
+alert http any any -> any any (msg:"CVE-2021-46371 antd-admin unauthenticated access to /api/v1/users exposes sensitive user data"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/api/v1/users"; startswith; pcre:"/^\/api\/v1\/users(?:[\/?#]|$)/"; sid:202146371; rev:1; reference:cve,CVE-2021-46371;)
+
+# CVE-2021-46423
+alert http any any -> any any (msg:"Telesquare TLR-2005KSH Unauthenticated File Download [CVE-2021-46423]"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/cgi-bin/Export"; nocase; content:".sh"; nocase; distance:0; within:50; content:","; distance:0; within:30; content:".sh"; nocase; distance:0; within:30; sid:202146423; rev:1;)
+
+# CVE-2022-0434
+alert http any any -> any any (msg:"CVE-2022-0434 Page Views Count SQL Injection - post_ids UNION SELECT"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/pvc/v1/increase"; content:"post_ids="; content:"UNION"; nocase; distance:0; within:50; content:"SELECT"; nocase; distance:0; within:20; content:"md5("; nocase; distance:0; within:30; content:"wp_users"; nocase; distance:0; within:30; content:"--"; distance:0; within:10; sid:20220434; rev:1;)
+
+# CVE-2022-0540
+alert http any any -> any any (msg:"CVE-2022-0540 Jira Seraph Authentication Bypass"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"InsightPluginShowGeneralConfiguration.jspa"; content:"|3b|"; distance:0; within:20; metadata:cve CVE-2022-0540; classtype:attempted-admin; sid:20220540; rev:2;)
+
+# CVE-2022-1388
+alert http any any -> any any (msg:"CVE-2022-1388 F5 BIG-IP iControl REST Auth Bypass RCE"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/mgmt/tm/util/bash"; http.start; content:"Connection:"; nocase; content:"X-F5-Auth-Token"; distance:0; within:30; content:"X-F5-Auth-Token:"; content:"Authorization: Basic YWRtaW46"; sid:20221388; rev:2;)
+
+# CVE-2022-1598
+alert http any any -> any any (msg:"CVE-2022-1598 WPQA Builder < 5.5 - Unauthenticated Private Message Disclosure"; flow:established,to_server; http.method; content:"GET"; nocase; http.uri; content:"/wp-json/wp/v2/asked-question"; nocase; http.header; pcre:"/^(?!.*X-WP-Nonce)(?!.*Cookie:)(?!.*Authorization:)/si"; sid:20221598; rev:4;)
+alert http any any -> any any (msg:"CVE-2022-1598 WPQA Builder < 5.5 - Unauthenticated Private Message Disclosure (raw URI)"; flow:established,to_server; http.method; content:"GET"; nocase; http.uri.raw; content:"/wp-json/wp/v2/asked-question"; nocase; http.header; pcre:"/^(?!.*X-WP-Nonce)(?!.*Cookie:)(?!.*Authorization:)/si"; sid:20221599; rev:1;)
+
+# CVE-2022-1905
+alert http any any -> any any (msg:"CVE-2022-1905 Events Made Easy - Unauthenticated SQLi via eme_select_country"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/wp-admin/admin-ajax.php"; content:"action=eme_select_country"; content:"UNION"; nocase; content:"SELECT"; nocase; distance:0; within:20; sid:20221905; rev:1;)
+alert http any any -> any any (msg:"CVE-2022-1905 Events Made Easy - Unauthenticated SQLi via eme_select_country (pcre)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/wp-admin/admin-ajax.php"; content:"action=eme_select_country"; pcre:"/lang=[^&]*?(UNION|SELECT|SLEEP|BENCHMARK)/i"; sid:20221906; rev:1;)
+
+# CVE-2022-1950
+alert http any any -> any any (msg:"CVE-2022-1950 Youzify < 1.2.0 Unauthenticated SQL Injection (youzify_media_pagination data[group_id])"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/wp-admin/admin-ajax.php"; nocase; http.request_body; content:"action=youzify_media_pagination"; content:"data[group_id]="; pcre:"/data\[group_id\]=[^&\r\n]{0,128}?union(?:[\s\+]|%20)+(?:all(?:[\s\+]|%20)+)?select/i"; sid:20221950; rev:1; reference:cve,CVE-2022-1950;)
+
+# CVE-2022-2030
+alert http any any -> any any (msg:"CVE-2022-2030 Zyxel USG/ZyWALL CGI export-cgi arg0 Directory Traversal (raw or percent-encoded)"; flow:established,to_server; http.uri.raw; content:"export-cgi"; nocase; fast_pattern; content:"arg0"; nocase; distance:0; pkt_data; pcre:"/(?:arg0)(?:=|%3d)[^&\s]*?(?:\.|%2e|%252e){2}(?:\/|%2f|%5c|\x5c|%252f)/i"; reference:cve,2022-2030; classtype:web-application-attack; sid:20222030; rev:1;)
+
+# CVE-2022-21371
+alert http any any -> any any (msg:"CVE-2022-21371 Oracle WebLogic Server Directory Traversal - META-INF Access"; flow:established,to_server; http.method; content:"GET"; nocase; pkt_data; pcre:"/(?:\/console\/|\/management\/|\/bea_wls_internal\/|\/uddiexplorer\/|\/saml2\/)/i"; pkt_data; content:"/.//META-INF/MANIFEST.MF"; nocase; metadata:cve CVE-2022-21371; classtype:web-application-attack; sid:202221371; rev:2;)
+
+# CVE-2022-22947
+alert http any any -> any any (msg:"CVE-2022-22947 Spring Cloud Gateway Actuator route registration SpEL code injection (AddResponseHeader Runtime.exec)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/actuator/gateway/routes/"; http.header; content:"application/json"; nocase; http.request_body; content:"AddResponseHeader"; content:"T(java.lang.Runtime).getRuntime().exec"; distance:0; fast_pattern; flowbits:set,cve_2022_22947_route; reference:cve,2022-22947; classtype:web-application-attack; sid:202222947; rev:1;)
+alert http any any -> any any (msg:"CVE-2022-22947 Spring Cloud Gateway Actuator route registration SpEL expression injection"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/actuator/gateway/routes/"; http.header; content:"application/json"; nocase; http.request_body; content:"#{"; content:"T(java.lang.Runtime)"; distance:0; pcre:"/#\\{[^}]{0,400}T\\(java\\.lang\\.Runtime\\)/"; flowbits:set,cve_2022_22947_route; reference:cve,2022-22947; classtype:web-application-attack; sid:202222948; rev:1;)
+alert http any any -> any any (msg:"CVE-2022-22947 Spring Cloud Gateway Actuator route refresh activating previously injected SpEL route"; flow:established,to_server; flowbits:isset,cve_2022_22947_route; http.method; content:"POST"; http.uri; content:"/actuator/gateway/refresh"; reference:cve,2022-22947; classtype:web-application-attack; sid:202222949; rev:1;)
+
+# CVE-2022-22954
+alert http any any -> any any (msg:"CVE-2022-22954 VMware Workspace ONE Access SSTI - Freemarker Execute"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/catalog-portal/ui/oauth/verify"; nocase; http.uri; content:"deviceUdid="; nocase; http.uri; content:"freemarker.template.utility.Execute"; nocase; sid:202222954; rev:4;)
+alert http any any -> any any (msg:"CVE-2022-22954 VMware Workspace ONE Access SSTI - Freemarker Execute Double-Encoded"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/catalog-portal/ui/oauth/verify"; nocase; http.uri.raw; content:"deviceUdid="; nocase; http.uri.raw; content:"|66 72 65 65 6d 61 72 6b 65 72 2e 74 65 6d 70 6c 61 74 65 2e 75 74 69 6c 69 74 79 2e 45 78 65 63 75 74 65|"; nocase; sid:202222955; rev:2;)
+
+# CVE-2022-22963
+alert http any any -> any any (msg:"CVE-2022-22963 Spring Cloud Function SpEL RCE"; flow:established,to_server; http.method; content:"POST"; nocase; http.uri; content:"/functionRouter"; nocase; http.request_header; content:"spring.cloud.function.routing-expression"; nocase; http.header.raw; content:"T(java.lang.Runtime).getRuntime().exec"; nocase; classtype:attempted-admin; sid:202222963; rev:2;)
+alert http any any -> any any (msg:"CVE-2022-22963 Spring Cloud Function SpEL RCE (generic)"; flow:established,to_server; http.method; content:"POST"; nocase; http.uri; content:"/functionRouter"; nocase; http.request_header; content:"spring.cloud.function.routing-expression"; nocase; http.header.raw; pcre:"/T\x28java\.lang\.Runtime\x29\.getRuntime\(\)\.exec\x28/i"; classtype:attempted-admin; sid:202222964; rev:2;)
+
+# CVE-2022-22965
+alert http any any -> any any (msg:"Spring4Shell Webshell Access (CVE-2022-22965)"; flow:to_server,established; http.method; content:"GET"; http.uri; content:".jsp"; nocase; content:"pwd="; nocase; content:"cmd="; nocase; sid:202222965; rev:1;)
+alert http any any -> any any (msg:"Spring4Shell RCE Exploit Trigger (CVE-2022-22965)"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"class.module.classLoader"; nocase; sid:202222966; rev:1;)
+alert http any any -> any any (msg:"Spring4Shell RCE Exploit - Body Parameters (CVE-2022-22965)"; flow:to_server,established; http.method; content:"POST"; http.request_body; content:"class.module.classLoader"; nocase; sid:202222967; rev:1;)
+
+# CVE-2022-23347
+alert http any any -> any any (msg:"CVE-2022-23347"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/index.php/Pan/ShareUrl/downloadSharedFile"; pkt_data; content:"true_path"; content:"../"; sid:202223347; rev:2;)
+
+# CVE-2022-24124
+alert http any any -> any any (msg:"CVE-2022-24124 Casdoor SQL Injection via field parameter"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/api/get-organizations"; pkt_data; content:"field="; content:"updatexml"; nocase; sid:202224124; rev:2;)
+
+# CVE-2022-24260
+alert http any any -> any any (msg:"CVE-2022-24260 Voipmonitor GUI login SQL injection privilege escalation via UNION SELECT"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/api.php"; http.request_header; content:"application/x-www-form-urlencoded"; nocase; http.request_body; content:"module=relogin"; content:"action=login"; pcre:"/(?:^|&)user=(?:%(?!27)|[^&'%])*(?:'|%27)(?!(?:'|%27))(?:[\s+]|%20)*UNION(?:[\s+]|%20)+SELECT/i"; sid:202224260; rev:2; reference:cve,CVE-2022-24260;)
+alert http any any -> any any (msg:"CVE-2022-24260 Voipmonitor GUI loadConfigSubsystem SQL injection via UNION SELECT in user_id"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/php/model/utilities.php"; http.request_header; content:"application/x-www-form-urlencoded"; nocase; http.request_body; content:"task=loadConfigSubsystem&params="; pcre:"/user_id(?:%(?!27)|[^,}'%]){0,10}(?:'|%27)(?!(?:'|%27))(?:[\s+]|%20)*UNION(?:[\s+]|%20)+SELECT/i"; sid:202224261; rev:2; reference:cve,CVE-2022-24260;)
+
+# CVE-2022-2486
+alert http any any -> any any (msg:"CVE-2022-2486 WAVLINK WN535K2/K3 mesh.cgi page=upgrade key OS command injection"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/cgi-bin/mesh.cgi"; nocase; content:"page=upgrade"; nocase; content:"key="; pcre:"/(?:^|[?&])key=[^&]{0,32}?(?:\x3b|\||\x60|\$\()\s*[a-z\/.]/i"; sid:20222486; rev:1; reference:cve,CVE-2022-2486;)
+alert http any any -> any any (msg:"CVE-2022-2486 WAVLINK WN535K2/K3 mesh.cgi page=upgrade key shell metachar injection (raw/encoded URI)"; flow:established,to_server; http.uri.raw; content:"/cgi-bin/mesh.cgi"; nocase; content:"page=upgrade"; nocase; content:"key="; pkt_data; pcre:"/(?:^|[?&])key=[^&]{0,32}?(?:\x3b|%3b|\||%7c|\x60|%60|\$\(|%24%28)\s*(?:[a-z\/.]|%[0-9a-f]{2})/i"; sid:20222487; rev:1; reference:cve,CVE-2022-2486;)
+
+# CVE-2022-2487
+alert http any any -> any any (msg:"CVE-2022-2487 WAVLINK nightled.cgi OS Command Injection"; flow:established,to_server; http.method; content:"POST"; nocase; http.uri.raw; content:"/cgi-bin/nightled.cgi"; nocase; http.request_body; content:"start_hour="; nocase; content:"|3b 3b|"; distance:0; within:30; sid:20222587; rev:1;)
+
+# CVE-2022-2488
+alert http any any -> any any (msg:"CVE-2022-2488 WAVLINK touchlist_sync.cgi OS Command Injection"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/cgi-bin/touchlist_sync.cgi"; nocase; http.uri.raw; content:"IP="; nocase; http.uri.raw; content:"|3b|"; distance:0; within:100; sid:20222488; rev:1;)
+alert http any any -> any any (msg:"CVE-2022-2488 WAVLINK touchlist_sync.cgi OS Command Injection - Shell Metachar"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/cgi-bin/touchlist_sync.cgi"; nocase; http.uri.raw; content:"IP="; nocase; pcre:"/IP=[^&]*[\x3b\x60\x24\x7c\x26]{1,2}(id|whoami|ls|cat|wget|curl|nc|bash|sh|busybox|reboot|chmod|echo|touch|ping|sleep|uname|ifconfig|pwd|rm |cp |mv |dd |tftp|telnet|python|perl|php|kill|ps |mkdir|wget\+|curl\+|nc\+|bash\+|sh\+|busybox\+|chmod\+|echo\+|touch\+|ping\+|sleep\+|uname\+|ifconfig\+|pwd\+|rm\+|cp\+|mv\+|dd\+|tftp\+|telnet\+|python\+|perl\+|php\+|kill\+|ps\+|mkdir\+)/i"; sid:20222489; rev:1;)
+
+# CVE-2022-26134
+alert http any any -> any any (msg:"Atlassian Confluence OGNL Injection in URI Path (CVE-2022-26134)"; flow:established,to_server; http.uri; content:"${"; content:"@java.lang.Runtime@getRuntime()"; content:".exec("; pcre:"/\$\{[^}]*@java\.lang\.Runtime@getRuntime\(\)[^}]*\.exec\([^}]*\}/"; reference:cve,2022-26134; sid:202226134; rev:2;)
+alert http any any -> any any (msg:"Atlassian Confluence OGNL Injection in URI Path - percent-encoded form (CVE-2022-26134)"; flow:established,to_server; http.uri.raw; content:"%24%7B"; content:"%40java.lang.Runtime%40getRuntime"; pkt_data; pcre:"/%24%7B(?:[^%]|%[0-9A-Fa-f]{2})*%7D/"; reference:cve,2022-26134; sid:202226135; rev:2;)
+
+# CVE-2022-26138
+alert http any any -> any any (msg:"CVE-2022-26138 Atlassian Questions For Confluence hardcoded credentials login"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/dologin.action"; http.request_body; content:"os_username=disabledsystemuser"; nocase; http.request_body; content:"os_password=disabled1system1user6708"; nocase; sid:202226138; rev:1;)
+
+# CVE-2022-26159
+alert http any any -> any any (msg:"CVE-2022-26159 Ametys CMS Auto-Completion SSRF"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/plugins/web/service/search/auto-completion/domain/"; nocase; content:"?q="; content:"http"; distance:0; within:4; nocase; sid:202226159; rev:1;)
+
+# CVE-2022-26186
+alert http any any -> any any (msg:"CVE-2022-26186 TOTOLINK N600R Command Injection via exportOvpn"; flow:established,to_server; http.method; content:"POST"; http.uri.raw; content:"/cgi-bin/cstecgi.cgi"; nocase; content:"exportOvpn="; nocase; content:"comand="; nocase; content:"|3b|"; distance:0; within:50; content:"${IFS}"; distance:0; within:30; sid:202226186; rev:1;)
+alert http any any -> any any (msg:"CVE-2022-26186 TOTOLINK N600R Command Injection via exportOvpn - shell metachar"; flow:established,to_server; http.method; content:"POST"; http.uri.raw; content:"/cgi-bin/cstecgi.cgi"; nocase; content:"exportOvpn="; nocase; content:"comand="; nocase; pcre:"/comand=[^&]*[\x3b\x60\x24\x7c][^&]*/"; sid:202226187; rev:1;)
+
+# CVE-2022-26352
+alert http any any -> any any (msg:"dotCMS ContentResource API Directory Traversal File Upload (CVE-2022-26352)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/api/content/"; http.content_type; content:"multipart/form-data"; http.request_body; content:"Content-Disposition"; nocase; pkt_data; content:"../"; distance:0; within:300; content:"Runtime.getRuntime"; nocase; distance:0; within:2000; sid:202226352; rev:2;)
+alert http any any -> any any (msg:"dotCMS ContentResource API Directory Traversal JSP Upload (CVE-2022-26352)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/api/content/"; http.content_type; content:"multipart/form-data"; http.request_body; content:"Content-Disposition"; nocase; pkt_data; content:"../"; distance:0; within:300; content:"<%@ page"; nocase; distance:0; within:2000; sid:202226353; rev:2;)
+
+# CVE-2022-26564
+alert http any any -> any any (msg:"CVE-2022-26564 HotelDruid creaprezzi.php prezzoperiodo4 reflected XSS"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/creaprezzi.php"; nocase; content:"prezzoperiodo4="; nocase; pkt_data; pcre:"/prezzoperiodo4=[^&]*(?:<|%3C)script/i"; sid:202226564; rev:1; reference:cve,CVE-2022-26564;)
+
+# CVE-2022-27043
+alert http any any -> any any (msg:"CVE-2022-27043 Yearning Directory Traversal"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/front/"; nocase; content:"%5c..%5c.."; nocase; content:"/etc/passwd"; nocase; sid:202227043; rev:1;)
+
+# CVE-2022-27373
+alert http any any -> any any (msg:"CVE-2022-27373 Feixun FIR302B Ping function command injection via pingAddr form field in POST /management.cgi"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/management.cgi"; nocase; http.request_header; content:"application/x-www-form-urlencoded"; nocase; http.request_body; content:"action_mode=apply"; content:"doType="; content:"sendNum="; content:"pingAddr="; pcre:"/pingAddr=[A-Za-z0-9._-]{1,64}(?:\x7c|\x3b|%7[cC]|%3[bB]|\x60|%60)\s*[A-Za-z0-9$\x60]/i"; sid:202227373; rev:2; reference:cve,CVE-2022-27373;)
+alert http any any -> any any (msg:"CVE-2022-27373 Feixun FIR302B Ping function command injection via ping target parameter in POST /goform/Diagnosis"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/goform/Diagnosis"; nocase; http.request_header; content:"application/x-www-form-urlencoded"; nocase; http.request_body; content:"action_mode=apply"; content:"pingCount="; content:"pingIp="; content:"pingAddr="; pcre:"/(?:pingIp|pingAddr|ipaddr|host)=[A-Za-z0-9._-]{1,64}(?:\x7c|\x3b|%7[cC]|%3[bB]|\x60|%60)\s*[A-Za-z0-9$\x60]/i"; sid:202227374; rev:2; reference:cve,CVE-2022-27373;)
+
+# CVE-2022-27849
+alert http any any -> any any (msg:"CVE-2022-27849 WordPress Simple Ajax Chat Sensitive Information Disclosure - sac-export.csv Access"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/wp-content/plugins/simple-ajax-chat/sac-export.csv"; nocase; sid:202227849; rev:1;)
+
+# CVE-2022-29266
+alert http any any -> any any (msg:"Apache APISIX jwt-auth consumer provisioning carrying secret (CVE-2022-29266)"; flow:established,to_server; http.method; content:"PUT"; http.uri; content:"consumers"; http.request_body; content:"jwt-auth"; content:"secret"; sid:202229266; rev:1; reference:cve,CVE-2022-29266;)
+alert http any any -> any any (msg:"Apache APISIX jwt-auth sign endpoint access surfacing lua-resty-jwt verification error (CVE-2022-29266)"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"plugin/jwt/sign"; sid:202229267; rev:1; reference:cve,CVE-2022-29266;)
+alert http any any -> any any (msg:"Apache APISIX route provisioning enabling jwt-auth secret-leaking verification (CVE-2022-29266)"; flow:established,to_server; http.method; content:"PUT"; http.uri; content:"routes/"; http.request_body; content:"jwt-auth"; sid:202229268; rev:1; reference:cve,CVE-2022-29266;)
+
+# CVE-2022-29302
+alert http any any -> any any (msg:"CVE-2022-29302 SolarView Compact Local File Disclosure via texteditor.php"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"texteditor.php"; nocase; http.content_type; content:"application/x-www-form-urlencoded"; http.request_body; content:"directory="; nocase; content:"|25 32 46|etc|25 32 46|"; distance:0; within:100; sid:202229302; rev:1;)
+
+# CVE-2022-29548
+alert http any any -> any any (msg:"CVE-2022-29548 WSO2 Reflected XSS via errorCode"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/carbon/admin/login.jsp"; nocase; content:"errorCode="; nocase; content:"alert(document.domain)"; nocase; sid:202229548; rev:6;)
+
+# CVE-2022-29784
+alert http any any -> any any (msg:"CVE-2022-29784 PublicCMS SysConfigData Information Leak"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/api/directive/sysConfigData"; nocase; content:"codes="; nocase; content:"site"; nocase; distance:0; within:100; content:"cors"; nocase; distance:0; within:100; sid:202229784; rev:1; metadata: cve CVE-2022-29784; classtype:web-application-attack; reference:url,https://nvd.nist.gov/vuln/detail/CVE-2022-29784;)
+
+# CVE-2022-30489
+alert tcp any any -> any any (msg:"CVE-2022-30489 WAVLINK WN535 G3 XSS via hostname"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/cgi-bin/login.cgi"; http.request_body; content:"hostname="; nocase; pkt_data; content:"|25 32 32 25 32 39 25 33 43 25 32 46 73 63 72 69 70 74 25 33 45 25 33 43 73 63 72 69 70 74 25 33 45|"; nocase; sid:202230489; rev:1;
+
+# CVE-2022-31268
+alert http any any -> any any (msg:"CVE-2022-31268 Gitblit 1.9.3 path traversal via /resources/ servlet reading WEB-INF/META-INF files"; flow:established,to_server; pkt_data; content:"/resources//../"; nocase; fast_pattern; pcre:"/(?:^|\r\n)GET [^?\s]*\/resources\/\/\.\.\/(?:WEB-INF|META-INF)\//i"; reference:cve,CVE-2022-31268; sid:202231268; rev:1;)
+
+# CVE-2022-31269
+alert http any any -> any any (msg:"CVE-2022-31269 Nortek Linear eMerge E3-Series Admin Credential Disclosure via /test.txt"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/test.txt"; nocase; sid:202231269; rev:1;)
+
+# CVE-2022-31311
+alert http any any -> any any (msg:"CVE-2022-31311 WAVLINK AERIAL X 1200M adm.cgi OS Command Injection"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/cgi-bin/adm.cgi"; http.request_body; content:"page=sysCMD"; nocase; content:"command="; nocase; pcre:"/command=[^&]*?(?:\x3b|\x7c|\x60|\x24\x28|%3b|%7c|%60|%24%28)/i"; sid:202231311; rev:1; reference:cve,CVE-2022-31311;)
+alert http any any -> any any (msg:"CVE-2022-31311 WAVLINK AERIAL X adm.cgi command parameter OS Command Injection"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/cgi-bin/adm.cgi"; http.request_body; content:"command="; nocase; pcre:"/command=[^&]*?(?:\x3b|\x7c|\x60|\x24\x28|%3b|%7c|%60|%24%28)/i"; sid:202231312; rev:1; reference:cve,CVE-2022-31311;)
+
+# CVE-2022-31474
+alert http any any -> any any (msg:"WordPress BackupBuddy Directory Traversal (CVE-2022-31474)"; flow:established,to_server; http.method; content:"GET"; nocase; http.uri.raw; content:"pb_backupbuddy_destinations"; nocase; content:"local-download="; nocase; content:"/etc/passwd"; nocase; distance:0; within:200; sid:202231474; rev:1;)
+
+# CVE-2022-3241
+alert http any any -> any any (msg:"CVE-2022-3241 Build App Online WordPress Plugin - Unauthenticated SQL Injection via vendor Parameter"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/wp-admin/admin-ajax.php"; http.uri; content:"action=build-app-online-vendor_reviews"; http.uri; content:"vendor="; http.uri; pcre:"/vendor=[^&]*?(UNION|SELECT|@@version|user\(\))/i"; metadata: cve CVE-2022-3241; classtype:web-application-attack; sid:20223241; rev:1;)
+alert http any any -> any any (msg:"CVE-2022-3241 Build App Online WordPress Plugin - SQL Injection UNION SELECT in vendor Parameter"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/wp-admin/admin-ajax.php"; http.uri; content:"action=build-app-online-vendor_reviews"; http.uri; content:"vendor="; http.uri; pcre:"/vendor=[^&]*?UNION\s+(ALL\s+)?SELECT/i"; metadata: cve CVE-2022-3241; classtype:web-application-attack; sid:20223242; rev:1;)
+
+# CVE-2022-32417
+alert http any any -> any any (msg:"CVE-2022-32417 PbootCMS parserIfLabel template-injection RCE via index.php suanve parameter"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"index.php"; nocase; content:"suanve"; nocase; content:"get_lg"; nocase; content:"get_backurl"; nocase; pkt_data; pcre:"/(?:\{|%7b)pboot(?::|%3a)if/i"; pcre:"/backurl(?:=|%3d)(?:\x3b|%3b)/i"; sid:202232417; rev:3; reference:cve,CVE-2022-32417;)
+alert http any any -> any any (msg:"CVE-2022-32417 PbootCMS parserIfLabel template-injection RCE via index.php keyword route"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"index.php"; nocase; content:"keyword"; nocase; content:"suanve"; nocase; content:"get_lg"; nocase; content:"get_backurl"; nocase; pkt_data; pcre:"/(?:\{|%7b)pboot(?::|%3a)if/i"; pcre:"/backurl(?:=|%3d)(?:\x3b|%3b)/i"; sid:202232418; rev:3; reference:cve,CVE-2022-32417;)
+alert http any any -> any any (msg:"CVE-2022-32417 PbootCMS parserIfLabel template-injection RCE via member/login route with suanve payload"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"member"; nocase; content:"login"; nocase; content:"suanve"; nocase; content:"get_lg"; nocase; content:"get_backurl"; nocase; pkt_data; pcre:"/(?:\{|%7b)pboot(?::|%3a)if/i"; pcre:"/backurl(?:=|%3d)(?:\x3b|%3b)/i"; sid:202232419; rev:3; reference:cve,CVE-2022-32417;)
+
+# CVE-2022-32430
+alert http any any -> any any (msg:"CVE-2022-32430 Lin CMS Spring Boot Access Control Bypass - Double-Slash Path Traversal with Admin JWT"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"//etc/passwd"; nocase; http.request_header; content:"Authorization|3a| Bearer"; nocase; content:"eyJpZGVudGl0eSI6MS"; nocase; sid:202232430; rev:1;)
+
+# CVE-2022-36642
+alert http any any -> any any (msg:"CVE-2022-36642 Telos Alliance Omnia MPX Node Local File Disclosure"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/logs/downloadMainLog"; nocase; http.uri.raw; content:"fname="; nocase; http.uri.raw; content:"../"; nocase; sid:202236642; rev:1; metadata: cve CVE-2022-36642; classtype:attempted-recon; reference:url,https://nvd.nist.gov/vuln/detail/CVE-2022-36642;)
+
+# CVE-2022-36804
+alert tcp any any -> any any (msg:"CVE-2022-36804 Bitbucket Server Command Injection via Archive Endpoint"; http.method; content:"GET"; http.uri; content:"/rest/api/latest/projects/"; nocase; content:"/repos/"; nocase; distance:0; within:50; content:"/archive"; nocase; distance:0; within:30; content:"filename="; nocase; distance:0; within:100; content:"--exec"; nocase; distance:0; within:50; sid:202236804; rev:1;)
+
+# CVE-2022-39267
+alert http any any -> any any (msg:"CVE-2022-39267 Brokercap Bifrost auth bypass - POST /user/update JSON assigning administrator group without X-Requested-With AJAX header"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/user/update"; pcre:"/\/user\/update(?:\?|$)/"; http.request_header; content:"application/json"; nocase; http.request_body; content:"Group"; nocase; content:"administrator"; nocase; distance:0; within:32; sid:202239267; rev:2; classtype:attempted-admin; reference:cve,CVE-2022-39267; metadata:cve,CVE-2022-39267;)
+
+# CVE-2022-40308
+alert http any any -> any any (msg:"CVE-2022-40308 Apache Archiva anonymous repository servlet path traversal escaping into data/databases"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/repository/"; pkt_data; pcre:"/\/repository\/[^\/\?\s]+\/(?:\.\.\/){2,}data\/databases\//i"; reference:cve,CVE-2022-40308; sid:202240308; rev:2;)
+alert http any any -> any any (msg:"CVE-2022-40308 Apache Archiva anonymous read of users database log via repository path traversal"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/repository/"; pkt_data; pcre:"/\/repository\/[^\/\?\s]+\/(?:\.\.\/){2,}data\/databases\/users\/log\/[^?]*\.dat/i"; reference:cve,CVE-2022-40308; sid:202240309; rev:1;)
+
+# CVE-2022-4060
+alert http any any -> any any (msg:"CVE-2022-4060 User Post Gallery <= 2.19 Unauthenticated RCE"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/wp-admin/admin-ajax.php"; nocase; content:"action=upg_datatable"; nocase; content:"field:exec:"; nocase; sid:20224060; rev:1;)
+
+# CVE-2022-4117
+alert http any any -> any any (msg:"CVE-2022-4117 IWS Geo Form Fields SQLi - country_id parameter"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/wp-admin/admin-ajax.php"; content:"action=iws_gff_fetch_states"; pkt_data; content:"country_id="; nocase; content:"SELECT"; nocase; distance:0; within:200; content:"information_schema"; nocase; distance:0; within:200; sid:20224117; rev:1;)
+alert http any any -> any any (msg:"CVE-2022-4117 IWS Geo Form Fields SQLi - error-based technique"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/wp-admin/admin-ajax.php"; content:"action=iws_gff_fetch_states"; pkt_data; content:"country_id="; nocase; content:"floor"; nocase; distance:0; within:200; content:"rand"; nocase; distance:0; within:50; content:"group by"; nocase; distance:0; within:100; sid:20224118; rev:1;)
+
+# CVE-2022-42897
+alert http any any -> any any (flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/prx/"; content:"addfolder"; http.request_header; content:"X_an_fileshare"; nocase; content:"fshare_template="; nocase; content:"|2e 2e 2f 2e 2e 2f 2e 2e 2f 2e 2e 2f 2e 2e 2f|"; distance:0; within:100; sid:202242897; rev:1; msg:"Array Networks AG/vxAG ArrayOS Unauthenticated Command Injection - Path Traversal in X_an_fileshare (CVE-2022-42897)"; classtype:web-application-attack; reference:cve,2022-42897;)
+alert http any any -> any any (flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/prx/"; content:"addfolder"; http.request_header; content:"X_an_fileshare"; nocase; content:"fshare_template="; nocase; content:"|2e 2e 2f|"; distance:0; within:5; content:"|2e 2e 2f|"; distance:0; within:5; content:"|2e 2e 2f|"; distance:0; within:5; content:"|2e 2e 2f|"; distance:0; within:5; content:"|2e 2e 2f|"; distance:0; within:5; sid:202242898; rev:1; msg:"Array Networks AG/vxAG ArrayOS Unauthenticated Command Injection - Deep Path Traversal in X_an_fileshare (CVE-2022-42897)"; classtype:web-application-attack; reference:cve,2022-42897;)
+
+# CVE-2022-4298
+alert http any any -> any any (msg:"CVE-2022-4298 Wholesale Market WordPress Plugin - Unauthenticated Arbitrary File Download"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/wp-admin/admin-ajax.php"; nocase; http.uri.raw; content:"action=ced_cwsm_csv_import_export_module_download_error_log"; nocase; http.uri.raw; content:"ced_cwsm_log_download="; nocase; http.uri.raw; content:"../"; distance:0; within:80; reference:cve,CVE-2022-4298; classtype:web-application-attack; sid:20224298; rev:1;)
+alert http any any -> any any (msg:"CVE-2022-4298 Wholesale Market WordPress Plugin - Arbitrary File Download Path Traversal"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/wp-admin/admin-ajax.php"; nocase; http.uri.raw; content:"action=ced_cwsm_csv_import_export_module_download_error_log"; nocase; http.uri.raw; content:"ced_cwsm_log_download="; nocase; http.uri.raw; content:"..|2f|"; distance:0; within:80; reference:cve,CVE-2022-4298; classtype:web-application-attack; sid:20224299; rev:1;)
+
+# CVE-2022-4693
+alert http any any -> any any (msg:"CVE-2022-4693 User Verification WordPress Plugin Auth Bypass - OTP Send"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/wp-admin/admin-ajax.php"; http.request_body; content:"action=user_verification_send_otp"; http.request_body; content:"user_login="; sid:20224693; rev:1; classtype:web-application-attack; reference:cve,2022-4693; metadata:created_at 2026-09-06;)
+
+# CVE-2023-26256
+alert http any any -> any any (msg:"CVE-2023-26256 STAGIL Navigation for Jira path traversal via snjFooterNavigationConfig"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/plugins/servlet/snjFooterNavigationConfig"; nocase; http.uri.raw; content:"fileName"; nocase; http.uri.raw; content:"../"; sid:202326256; rev:1;)
+
+# CVE-2023-2766
+alert http any any -> any any (msg:"CVE-2023-2766 Weaver OA jx2_config.ini Unauthorized File Access"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/building/backmgr/urlpage/mobileurl/configfile/jx2_config.ini"; nocase; sid:20232766; rev:1;)
+
+# CVE-2023-29298
+alert http any any -> any any (msg:"Adobe ColdFusion Improper Access Control - slash-less ..CFIDE adminapi bypass (CVE-2023-29298)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/..CFIDE/adminapi/administrator.cfc"; nocase; sid:202329298; rev:1; reference:cve,CVE-2023-29298;)
+alert http any any -> any any (msg:"Adobe ColdFusion Improper Access Control - slash-less ..CFIDE administrator bypass (CVE-2023-29298)"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/..CFIDE/administrator/enter.cfm"; nocase; sid:202329299; rev:1; reference:cve,CVE-2023-29298;)
+
+# CVE-2023-33629
+alert http any any -> any any (msg:"CVE-2023-33629 H3C Magic R300 Stack Overflow - DeltriggerList/DelL2tpLNSList"; flow:established,to_server; http.method; content:"POST"; nocase; http.uri; content:"/goform/aspForm"; nocase; http.request_body; content:"CMD=Del"; nocase; content:"List"; nocase; distance:0; within:20; content:"param="; nocase; content:"|3b|"; distance:0; within:300; sid:202333629; rev:1;)
+
+# CVE-2023-35844
+alert http any any -> any any (msg:"CVE-2023-35844 Lightdash Slack Image Endpoint Directory Traversal"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/api/v1/slack/image/"; nocase; content:"%2F..%2F"; nocase; distance:0; within:80; sid:202335844; rev:1;)
+
+# CVE-2023-3710
+alert http any any -> any any (msg:"CVE-2023-3710 Honeywell PM43 Command Injection via username parameter"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/loadfile.lp"; content:"pageid=Configure"; http.content_type; content:"application/x-www-form-urlencoded"; http.request_body; content:"username="; content:"%0A"; content:"echo"; nocase; sid:20233710; rev:1;)
+alert http any any -> any any (msg:"CVE-2023-3710 Honeywell PM43 Command Injection via username parameter (whoami)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/loadfile.lp"; content:"pageid=Configure"; http.content_type; content:"application/x-www-form-urlencoded"; http.request_body; content:"username="; content:"%0A"; content:"whoami"; nocase; sid:20233711; rev:1;)
+
+# CVE-2023-4415
+alert http any any -> any any (msg:"CVE-2023-4415 Ruijie RG-EW1200G Improper Authentication Bypass"; flow:established,to_server; http.method; content:"POST"; nocase; http.uri.raw; content:"/api/sys/login"; nocase; http.request_body; content:"username"; nocase; content:"password"; nocase; distance:0; within:100; content:"timestamp"; nocase; distance:0; within:100; http.content_type; content:"application/x-www-form-urlencoded"; nocase; sid:20234415; rev:1;)
+alert http any any -> any any (msg:"CVE-2023-4415 Ruijie RG-EW1200G Improper Authentication - Generic"; flow:established,to_server; http.method; content:"POST"; nocase; http.uri; content:"/api/sys/login"; nocase; http.request_body; content:"username"; nocase; content:"password"; nocase; distance:0; within:100; content:"timestamp"; nocase; distance:0; within:100; sid:20234416; rev:1;)
+
+# CVE-2023-47473
+alert http any any -> any any (msg:"CVE-2023-47473 iFair Directory Traversal - getuploadimage.jsp null byte injection"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"getuploadimage.jsp"; nocase; content:"imageURL="; nocase; content:"win.ini"; nocase; distance:0; within:100; metadata: cve CVE-2023-47473; classtype:web-application-attack; sid:202347473; rev:1;)
+
+# CVE-2023-5142
+alert http any any -> any any (msg:"CVE-2023-5142 H3C Router userLogin.asp Path Traversal"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/userLogin.asp"; content:"../"; distance:0; within:80; sid:20235142; rev:1;)
+alert http any any -> any any (msg:"CVE-2023-5142 H3C Router userLogin.asp Path Traversal Config Access"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/userLogin.asp"; content:"../"; distance:0; within:80; content:"admin.cfg"; distance:0; within:100; sid:20235143; rev:1;)
+
+# CVE-2024-1561
+alert http any any -> any any (msg:"CVE-2024-1561 Gradio /component_server arbitrary local file read via move_resource_to_block_cache (application/json)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/component_server"; http.request_header; content:"content-type"; nocase; content:"application/json"; nocase; within:40; pkt_data; content:"fn_name"; content:"move_resource_to_block_cache"; distance:0; within:60; sid:20241561; rev:1; reference:cve,CVE-2024-1561;)
+
+# CVE-2024-36991
+alert http any any -> any any (msg:"CVE-2024-36991 Splunk Enterprise Windows Path Traversal via /modules/messaging/"; flow:established,to_server; http.uri.raw; content:"/modules/messaging/"; nocase; content:"C:../"; nocase; distance:0; within:120; sid:202436991; rev:1;)
+
+# CVE-2024-40348
+alert http any any -> any any (msg:"CVE-2024-40348 Bazaar /api/swaggerui/static directory traversal"; flow:established,to_server; http.method; content:"GET"; http.uri.raw; content:"/api/swaggerui/static/"; content:"../"; distance:0; sid:202440348; rev:1;)
